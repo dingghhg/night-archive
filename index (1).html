@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архив случайных мыслей в 3 ночи</title>
+<style>
+  @property --glow-h { syntax: '<number>'; inherits: true; initial-value: 215; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg-soft: #141821;
+    --card: #181c26;
+    --line: #262c3a;
+    --text: #e6dccb;
+    --muted: #8b8577;
+    --amber: #e8b56a;
+    --amber-dim: #a8803f;
+    --green: #8fbf9a;
+    --red: #c98a8a;
+    --radius: 16px;
+    --glow-h: 215;
+    transition: --glow-h 1.6s ease;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% -10%, hsla(var(--glow-h), 70%, 60%, .10), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* Шапка */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 0 22px; border-bottom: 1px solid var(--line);
+  }
+  .clock-block { display: flex; align-items: center; gap: 14px; }
+  .clock {
+    font-size: clamp(2.2rem, 8vw, 3rem); letter-spacing: .06em; color: var(--amber);
+    text-shadow: 0 0 18px rgba(232,181,106,.35); min-width: 5.2ch;
+  }
+  .clock .colon { animation: blink 1.4s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .btn-ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .85rem;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .btn-ghost.small { padding: 4px 12px; font-size: .75rem; }
+  .btn-ghost:hover, .btn-ghost:focus-visible { color: var(--amber); border-color: var(--amber-dim); outline: none; }
+
+  .sleep { flex: 1 1 220px; max-width: 300px; }
+  .sleep-label { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
+  .bar { height: 8px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    transition: width .6s ease;
+  }
+  .sleep-state { margin-top: 6px; font-size: .78rem; color: var(--amber-dim); min-height: 1.2em; }
+
+  /* Карточка */
+  main { padding-top: 28px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
+  .banner { min-height: 1.5em; margin-bottom: 8px; text-align: center; font-size: .85rem; color: var(--muted); font-style: italic; opacity: 0; transition: opacity .4s; }
+  .banner.on { opacity: 1; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), #151922);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(24px, 6vw, 44px); min-height: 230px;
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    transition: opacity .26s ease, transform .26s ease, border-color .4s;
+  }
+  .card.system { border: 1px dashed var(--amber-dim); }
+  .card.snap { transition: none; }
+  .card.out-left  { opacity: 0; transform: translateX(-46px) rotate(-1.5deg); }
+  .card.out-right { opacity: 0; transform: translateX(46px) rotate(1.5deg); }
+  .card.out-down  { opacity: 0; transform: translateY(12px) scale(.985); }
+  .card.out-up    { opacity: 0; transform: translateY(-12px) scale(.985); }
+  .thought { font-size: clamp(1.2rem, 4.2vw, 1.65rem); line-height: 1.45; margin: 0; }
+  .card.system .thought { font-size: clamp(1.1rem, 3.8vw, 1.4rem); color: var(--amber); }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card.system .card-foot { display: none; }
+  .tags { display: flex; gap: 10px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .tag.own { color: var(--amber); border-color: var(--amber-dim); }
+  .sys-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sys-actions .btn { flex: 1 1 160px; padding: 14px 12px; font-size: 1rem; }
+
+  /* Кнопки */
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .btn {
+    font: inherit; font-size: 1.1rem; padding: 18px 12px; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--bg-soft); color: var(--text);
+    cursor: pointer; transition: transform .12s, border-color .2s, background .2s, opacity .2s;
+  }
+  .btn small { display: block; margin-top: 4px; font-size: .72rem; color: var(--muted); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .actions .no  { order: 1; }  /* «Бред» слева — как стрелка ←, «Жиза» справа — как →  */
+  .actions .yes { order: 2; }
+  .btn.yes:hover:not(:disabled), .btn.yes:focus-visible, .btn.sys-yes:hover { border-color: var(--green); background: rgba(143,191,154,.08); outline: none; }
+  .btn.no:hover:not(:disabled), .btn.no:focus-visible, .btn.sys-no:hover { border-color: var(--red); background: rgba(201,138,138,.08); outline: none; }
+  .reply { min-height: 1.6em; margin: 14px 2px 0; text-align: center; color: var(--amber); font-style: italic; transition: opacity .3s; }
+
+  /* Форма */
+  section.add { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+  h2 { font-size: 1rem; font-weight: normal; color: var(--muted); margin: 0 0 10px; letter-spacing: .04em; }
+  textarea {
+    width: 100%; min-height: 84px; resize: vertical; padding: 12px 14px;
+    background: var(--bg-soft); color: var(--text); border: 1px solid var(--line);
+    border-radius: 12px; font: inherit; font-size: 1rem;
+  }
+  textarea:focus { outline: none; border-color: var(--amber-dim); }
+  textarea.shake { animation: shake .4s; border-color: var(--red); }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+  }
+  .add-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .count { font-size: .78rem; color: var(--muted); }
+  .count.warn { color: var(--amber); }
+  .btn-add {
+    background: var(--amber); color: #1a1408; border: none; padding: 10px 20px;
+    border-radius: 999px; font: inherit; font-weight: bold; cursor: pointer; transition: filter .2s, transform .12s;
+  }
+  .btn-add:hover, .btn-add:focus-visible { filter: brightness(1.1); outline: none; }
+  .btn-add:active { transform: scale(.97); }
+  .note { min-height: 1.3em; margin-top: 8px; font-size: .85rem; color: var(--muted); }
+
+  footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+  .btn-reset { font-size: .78rem; padding: 6px 12px; }
+  .btn-reset.armed { color: var(--red); border-color: var(--red); }
+  .hint { margin-top: 18px; text-align: center; font-size: .75rem; color: #5e5a50; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: .72rem; color: var(--muted); }
+
+  /* Режим «Спокойной ночи» */
+  .night {
+    position: fixed; inset: 0; z-index: 10; background: #05060a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    text-align: center; padding: 24px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  }
+  .night.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 1.2s ease; }
+  .night h3 { margin: 0; font-weight: normal; font-size: clamp(1.6rem, 6vw, 2.4rem); color: var(--amber-dim); }
+  .night p { margin: 0 0 14px; color: #5e5a50; }
+
+  @media (max-width: 480px) {
+    .actions { grid-template-columns: 1fr; }
+    .actions .yes { order: 1; }
+    .actions .no  { order: 2; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="clock-block">
+      <div class="clock mono" id="clock" aria-label="Время"><span id="hh">03</span><span class="colon">:</span><span id="mm">00</span></div>
+      <button class="btn-ghost" id="shiftBtn" type="button">Сдвинуть ночь</button>
+    </div>
+    <div class="sleep">
+      <div class="sleep-label"><span>Уровень «пора спать»</span><span class="mono" id="sleepPct">0%</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sleepBar"><i id="sleepFill"></i></div>
+      <div class="sleep-state" id="sleepState"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="meta mono">
+      <span id="cycleInfo">круг: 0/0</span>
+      <button class="btn-ghost small" id="modeBtn" type="button" hidden></button>
+      <span id="seenInfo">просмотрено за сессию: 0</span>
+    </div>
+    <div class="banner" id="banner" aria-live="polite"></div>
+
+    <article class="card" id="card" aria-live="polite">
+      <p class="thought" id="thought"></p>
+      <div class="card-foot">
+        <div class="tags" id="tags"></div>
+        <button class="btn-ghost small" id="copyBtn" type="button">Скопировать мысль</button>
+      </div>
+    </article>
+
+    <div class="actions">
+      <button class="btn yes" id="yesBtn" type="button">Жиза (+1)<small>клавиша 1 или →</small></button>
+      <button class="btn no" id="noBtn" type="button">Бред, спать<small>клавиша 2 или ←</small></button>
+    </div>
+    <div class="reply" id="reply"></div>
+
+    <section class="add">
+      <h2>Вкинуть свою мысль</h2>
+      <textarea id="newText" maxlength="220" placeholder="Что тебе не даёт уснуть прямо сейчас?"></textarea>
+      <div class="add-row">
+        <span class="count mono" id="charCount">0 / 220</span>
+        <button class="btn-add" id="addBtn" type="button">Добавить в колоду</button>
+      </div>
+      <div class="note" id="addNote"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="mono" id="totals"></span>
+    <button class="btn-ghost btn-reset" id="resetBtn" type="button">Сбросить локальный архив</button>
+  </footer>
+  <div class="hint"><kbd>1</kbd> / <kbd>→</kbd> жиза · <kbd>2</kbd> / <kbd>←</kbd> бред · <kbd>Enter</kbd> в поле — добавить мысль (<kbd>Shift</kbd>+<kbd>Enter</kbd> — новая строка)</div>
+</div>
+
+<div class="night" id="night" aria-hidden="true">
+  <h3>Спокойной ночи</h3>
+  <p>Мысли подождут до утра.</p>
+  <button class="btn-ghost" id="wakeBtn" type="button">Не спится</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'nightArchive.v1';
+  var MAX_LEN = 220;
+  var MIN_FOR_MODE = 3;
+
+  var BASE = [
+    { id: 'b1',  text: 'Если я забуду, что хотел погуглить, оно ведь само вернётся ровно в момент, когда телефон будет в другой комнате?' },
+    { id: 'b2',  text: 'Почему в голове сами всплывают неловкие моменты десятилетней давности, а пароль от почты — нет?' },
+    { id: 'b3',  text: 'Холодильник гудит уже минут двадцать. Он что-то мне хочет сказать или просто делится переживаниями?' },
+    { id: 'b4',  text: 'Если рыба всю жизнь в воде, она вообще знает, что такое «мокрое»?' },
+    { id: 'b5',  text: 'Какой по счёту раз я перевернул подушку «прохладной стороной»? И сколько у неё вообще сторон?' },
+    { id: 'b6',  text: 'А вдруг тот странный звук на кухне — это просто дом тоже не может уснуть?' },
+    { id: 'b7',  text: 'Если встану прямо сейчас, то высплюсь на 4 часа 12 минут. А если засну через минуту — на 4 часа 11. Математика не врёт.' },
+    { id: 'b8',  text: 'Почему носки всегда теряются парами, но остаётся всё равно один?' },
+    { id: 'b9',  text: 'Кто-то же первым попробовал варёное яйцо и подумал: «Ну, наверное, нормально». Какой был план?' },
+    { id: 'b10', text: 'Будильник через три часа — это уже «утро» или ещё «поздний вечер с повышенной сложностью»?' },
+    { id: 'b11', text: 'Если съесть бутерброд в темноте на кухне, калории считаются? Или ночь их не видит?' },
+    { id: 'b12', text: 'А мои мысли в 3 ночи — это я настоящий, а днём я просто хорошо играю роль взрослого?' },
+    { id: 'b13', text: 'Чому о третій ночі пральна машина здається найкращим слухачем у всьому домі?' },
+    { id: 'b14', text: 'Чому я точно пам’ятаю текст пісні з дитинства, але не пам’ятаю, навіщо зайшов у кімнату?' },
+    { id: 'b15', text: 'А у рыб есть любимое место в аквариуме? И знают ли они, что мы за них переживаем в 3 ночи?' }
+  ];
+
+  var YES_REPLIES = [
+    '+1 к коллективному безумию',
+    'Записано в протокол бессонницы.',
+    'Жиза зафиксирована. Ты не один в этой ночи.',
+    'Коллективный разум 3 ночи одобряет.',
+    'Ещё один голос за. Потолок кивнул.',
+    'Согласен. Это даже не обсуждается.',
+    'Жиза столь жизненна, что аж страшно.'
+  ];
+  var NO_REPLIES = [
+    'Бред отклонён. Подушка ждёт.',
+    'Мудрое решение. Утро тебя благодарит заранее.',
+    'Отказ принят. Закрываем вкладку мозга.',
+    'Ладно, на сегодня достаточно философии.',
+    'Мысль ушла в архив «Утром не вспомню».',
+    'Зафиксировано: разум пытался, организм возразил.'
+  ];
+  var SLEEP_STATES = [
+    [0,  'Ты бодр и опасно любопытен'],
+    [20, 'Глаза ещё держатся'],
+    [40, 'Мысли начинают плыть'],
+    [60, 'Подушка зовёт всё громче'],
+    [80, 'Ещё одна мысль — и всё'],
+    [100,'Ты уже должен спать. Серьёзно.']
+  ];
+
+  // ---------- состояние ----------
+  var custom = [];                 // [{id, text, isCustom}]
+  var votes = Object.create(null); // id -> {y, n}
+  var queue = [];                  // оставшиеся id текущего круга
+  var cycleTotal = 0;
+  var currentId = null;
+  var lastId = null;
+  var seen = 0;
+  var sleep = 0;
+  var busy = false;                // идёт смена карточки
+  var sysMode = false;             // показана системная карточка «пора спать»
+  var asleep = false;              // включён режим «Спокойной ночи»
+  var mode = 'all';                // 'all' | 'mine'
+  var clockMinutes = 180;
+  var replyTimer, resetTimer, noteTimer, clockTimer, bannerTimer, copyTimer;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    hh: $('hh'), mm: $('mm'), shiftBtn: $('shiftBtn'),
+    sleepPct: $('sleepPct'), sleepBar: $('sleepBar'), sleepFill: $('sleepFill'), sleepState: $('sleepState'),
+    cycleInfo: $('cycleInfo'), seenInfo: $('seenInfo'), modeBtn: $('modeBtn'), banner: $('banner'),
+    card: $('card'), thought: $('thought'), tags: $('tags'), copyBtn: $('copyBtn'),
+    yesBtn: $('yesBtn'), noBtn: $('noBtn'), reply: $('reply'),
+    newText: $('newText'), charCount: $('charCount'), addBtn: $('addBtn'), addNote: $('addNote'),
+    totals: $('totals'), resetBtn: $('resetBtn'), night: $('night'), wakeBtn: $('wakeBtn')
+  };
+
+  // ---------- хранилище (с защитой от битого JSON) ----------
+  function normalize(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') throw new Error('bad data');
+      var known = Object.create(null);
+      BASE.forEach(function (b) { known[b.id] = true; });
+      var loadedCustom = [];
+      if (Array.isArray(data.custom)) {
+        data.custom.forEach(function (c) {
+          if (!c || typeof c.id !== 'string' || typeof c.text !== 'string') return;
+          var t = normalize(c.text).slice(0, MAX_LEN);
+          if (!t || known[c.id]) return;
+          known[c.id] = true;
+          loadedCustom.push({ id: c.id, text: t, isCustom: true });
+        });
+      }
+      var loadedVotes = Object.create(null);
+      if (data.votes && typeof data.votes === 'object') {
+        Object.keys(data.votes).forEach(function (k) {
+          if (!known[k]) return;
+          var v = data.votes[k] || {};
+          loadedVotes[k] = {
+            y: Math.max(0, parseInt(v.y, 10) || 0),
+            n: Math.max(0, parseInt(v.n, 10) || 0)
+          };
+        });
+      }
+      custom = loadedCustom;
+      votes = loadedVotes;
+    } catch (e) {
+      // хранилище повреждено — тихо возвращаемся к стартовой колоде
+      custom = []; votes = Object.create(null);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        custom: custom.map(function (c) { return { id: c.id, text: c.text }; }),
+        votes: votes
+      }));
+    } catch (e) { /* хранилище недоступно — работаем в памяти */ }
+  }
+
+  // ---------- колода ----------
+  function allThoughts() { return BASE.concat(custom); }
+  function pool() { return mode === 'mine' ? custom.slice() : allThoughts(); }
+  function findThought(id) {
+    var all = allThoughts();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function refillQueue() {
+    var ids = shuffle(pool().map(function (t) { return t.id; }));
+    // последняя карточка прошлого круга не должна открыть новый
+    if (ids.length > 1 && ids[0] === lastId) {
+      var k = 1 + Math.floor(Math.random() * (ids.length - 1));
+      var tmp = ids[0]; ids[0] = ids[k]; ids[k] = tmp;
+    }
+    queue = ids;
+    cycleTotal = ids.length;
+  }
+  function takeNext() {
+    if (!queue.length) {
+      refillQueue();
+      showBanner('Круг замкнулся. Перемешиваем мысли заново…');
+    }
+    return queue.shift();
+  }
+
+  // ---------- отрисовка ----------
+  function getVotes(id) { return votes[id] || { y: 0, n: 0 }; }
+  function addTag(text, own) {
+    var s = document.createElement('span');
+    s.className = 'tag mono' + (own ? ' own' : '');
+    s.textContent = text;
+    el.tags.appendChild(s);
+  }
+  function renderTags(id) {
+    var t = findThought(id);
+    var v = getVotes(id);
+    el.tags.innerHTML = '';
+    addTag('Жиза: ' + v.y);
+    addTag('Бред: ' + v.n);
+    if (t && t.isCustom) addTag('твоя мысль', true);
+  }
+  function clearSystemCard() {
+    var old = el.card.querySelector('.sys-actions');
+    if (old) old.remove();
+    el.card.classList.remove('system');
+    sysMode = false;
+  }
+  function renderCard(id) {
+    var t = findThought(id);
+    if (!t) return;
+    clearSystemCard();
+    currentId = id;
+    lastId = id;
+    el.thought.textContent = t.text;
+    renderTags(id);
+    seen++;
+    updateMeta();
+  }
+  function updateMeta() {
+    var done = Math.max(0, cycleTotal - queue.length);
+    el.cycleInfo.textContent = 'круг: ' + done + '/' + cycleTotal;
+    el.seenInfo.textContent = 'просмотрено за сессию: ' + seen;
+    var y = 0, n = 0;
+    Object.keys(votes).forEach(function (k) { y += votes[k].y || 0; n += votes[k].n || 0; });
+    el.totals.textContent = 'в колоде: ' + allThoughts().length + ' · жиз: ' + y + ' · бреда: ' + n;
+  }
+  function updateModeBtn() {
+    if (custom.length < MIN_FOR_MODE) {
+      mode = 'all';
+      el.modeBtn.hidden = true;
+      return;
+    }
+    el.modeBtn.hidden = false;
+    el.modeBtn.textContent = mode === 'mine' ? 'Крутим: только мои' : 'Крутим: все мысли';
+  }
+
+  // смена карточки с анимацией; dir — куда «уезжает» старая: left | right | down | up
+  var OPPOSITE = { left: 'right', right: 'left', down: 'up', up: 'down' };
+  function setButtons(on) { el.yesBtn.disabled = !on; el.noBtn.disabled = !on; }
+  function swapCard(renderFn, delay, dir) {
+    dir = dir || 'down';
+    busy = true;
+    setButtons(false);
+    setTimeout(function () {
+      el.card.classList.add('out-' + dir);
+      setTimeout(function () {
+        renderFn();
+        // новая карточка въезжает с противоположной стороны
+        el.card.classList.add('snap');
+        el.card.classList.remove('out-' + dir);
+        el.card.classList.add('out-' + OPPOSITE[dir]);
+        void el.card.offsetWidth;
+        el.card.classList.remove('snap');
+        el.card.classList.remove('out-' + OPPOSITE[dir]);
+        busy = false;
+        setButtons(!sysMode && !asleep);
+      }, 270);
+    }, delay || 0);
+  }
+  function showNextCard() { renderCard(takeNext()); }
+
+  // ---------- сообщения ----------
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function showReply(text) {
+    el.reply.textContent = text;
+    el.reply.style.opacity = 1;
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(function () { el.reply.style.opacity = 0; }, 2600);
+  }
+  function showBanner(text) {
+    el.banner.textContent = text;
+    el.banner.classList.add('on');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { el.banner.classList.remove('on'); }, 2800);
+  }
+  function showNote(text, bad) {
+    el.addNote.textContent = text;
+    el.addNote.style.color = bad ? 'var(--red)' : 'var(--green)';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { el.addNote.textContent = ''; }, 3500);
+  }
+
+  // ---------- реакции ----------
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function react(kind) {
+    if (busy || sysMode || asleep || !currentId) return;
+    var v = votes[currentId] || (votes[currentId] = { y: 0, n: 0 });
+    if (kind === 'y') { v.y++; bumpSleep(randInt(3, 6)); showReply(pick(YES_REPLIES)); }
+    else { v.n++; bumpSleep(randInt(5, 10)); showReply(pick(NO_REPLIES)); }
+    save();
+    renderTags(currentId);
+    updateMeta();
+    var dir = kind === 'y' ? 'down' : 'left';
+    swapCard(sleep >= 100 ? showSystemCard : showNextCard, 900, dir);
+  }
+
+  // ---------- уровень «пора спать» ----------
+  function bumpSleep(n) { sleep = Math.min(100, sleep + n); renderSleep(); }
+  function renderSleep() {
+    el.sleepFill.style.width = sleep + '%';
+    el.sleepPct.textContent = sleep + '%';
+    el.sleepBar.setAttribute('aria-valuenow', sleep);
+    var label = SLEEP_STATES[0][1];
+    SLEEP_STATES.forEach(function (s) { if (sleep >= s[0]) label = s[1]; });
+    el.sleepState.textContent = label;
+  }
+
+  // ---------- финал на 100% ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtClock(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+
+  function showSystemCard() {
+    sysMode = true;
+    currentId = null;
+    el.card.classList.add('system');
+    el.thought.textContent = 'Критическая масса бреда достигнута (' + fmtClock(clockMinutes) + '). Закрывай вкладку и иди спать.';
+    el.tags.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'sys-actions';
+    var leave = document.createElement('button');
+    leave.type = 'button'; leave.className = 'btn sys-yes'; leave.textContent = 'Ладно, ухожу';
+    leave.addEventListener('click', goodnight);
+    var stay = document.createElement('button');
+    stay.type = 'button'; stay.className = 'btn sys-no'; stay.textContent = 'Я ещё держусь';
+    stay.addEventListener('click', holdOn);
+    box.appendChild(leave); box.appendChild(stay);
+    el.card.appendChild(box);
+    leave.focus({ preventScroll: true });
+  }
+  function holdOn() {
+    if (busy || !sysMode) return;
+    sleep = 0;
+    renderSleep();
+    showReply('Стойкость засчитана. Продолжаем.');
+    swapCard(showNextCard, 0, 'down');
+  }
+  function goodnight() {
+    if (!sysMode) return;
+    asleep = true;
+    el.night.classList.add('on');
+    el.night.setAttribute('aria-hidden', 'false');
+    el.wakeBtn.focus({ preventScroll: true });
+  }
+  function wake() {
+    if (!asleep) return;
+    asleep = false;
+    el.night.classList.remove('on');
+    el.night.setAttribute('aria-hidden', 'true');
+    sleep = 0;
+    renderSleep();
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- часы и свечение ----------
+  function setGlow(minutes) {
+    // 02:30 — холодный синий (215°), 04:15 — тёплый рассвет (30°)
+    var p = (minutes - 150) / 105;
+    document.documentElement.style.setProperty('--glow-h', Math.round(215 - p * 185));
+  }
+  function shiftClock(initial) {
+    clockMinutes = randInt(150, 255); // 02:30 … 04:15
+    var h = Math.floor(clockMinutes / 60), m = clockMinutes % 60;
+    setGlow(clockMinutes);
+    clearInterval(clockTimer);
+    var ticks = 0;
+    clockTimer = setInterval(function () {
+      ticks++;
+      if (ticks > 6) {
+        clearInterval(clockTimer);
+        el.hh.textContent = pad(h);
+        el.mm.textContent = pad(m);
+        return;
+      }
+      el.hh.textContent = pad(randInt(2, 4));
+      el.mm.textContent = pad(randInt(0, 59));
+    }, 50);
+    if (!initial) {
+      bumpSleep(5);
+      if (sleep >= 100 && !sysMode && !busy && !asleep) swapCard(showSystemCard, 0, 'down');
+    }
+  }
+
+  // ---------- добавление мысли ----------
+  function shake() {
+    el.newText.classList.remove('shake');
+    void el.newText.offsetWidth;
+    el.newText.classList.add('shake');
+  }
+  function addThought() {
+    var text = normalize(el.newText.value).slice(0, MAX_LEN);
+    if (!text) { shake(); return; }
+    var lower = text.toLowerCase();
+    var dup = allThoughts().some(function (t) { return normalize(t.text).toLowerCase() === lower; });
+    if (dup) { showNote('Такая мысль уже гуляет в архиве.', true); return; }
+    var id = 'c' + Date.now().toString(36) + randInt(0, 1295).toString(36);
+    custom.push({ id: id, text: text, isCustom: true });
+    votes[id] = { y: 1, n: 0 };   // автор сам с собой согласен
+    save();
+    queue.unshift(id);            // выйдет следующей
+    cycleTotal++;
+    el.newText.value = '';
+    updateCount();
+    updateModeBtn();
+    updateMeta();
+    showNote('Мысль в колоде — выйдет следующей.');
+  }
+  function updateCount() {
+    var n = el.newText.value.length;
+    el.charCount.textContent = n + ' / ' + MAX_LEN;
+    el.charCount.classList.toggle('warn', n >= MAX_LEN - 20);
+  }
+
+  // ---------- режим «Только мои» ----------
+  function toggleMode() {
+    if (busy || sysMode || asleep || custom.length < MIN_FOR_MODE) return;
+    mode = mode === 'all' ? 'mine' : 'all';
+    refillQueue();
+    updateModeBtn();
+    showBanner(mode === 'mine' ? 'Крутим только твой ночной бред.' : 'Снова вся колода.');
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- копирование ----------
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function copyThought() {
+    var t = currentId && findThought(currentId);
+    if (!t) return;
+    copyText(t.text + ' — из Архива 3 ночи').then(function (ok) {
+      el.copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { el.copyBtn.textContent = 'Скопировать мысль'; }, 1800);
+    });
+  }
+
+  // ---------- сброс ----------
+  function disarmReset() {
+    clearTimeout(resetTimer);
+    el.resetBtn.classList.remove('armed');
+    el.resetBtn.textContent = 'Сбросить локальный архив';
+  }
+  function resetArchive() {
+    if (!el.resetBtn.classList.contains('armed')) {
+      el.resetBtn.classList.add('armed');
+      el.resetBtn.textContent = 'Точно удалить свои мысли? (нажми ещё раз)';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    custom = []; votes = Object.create(null); mode = 'all';
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    if (asleep) {
+      asleep = false;
+      el.night.classList.remove('on');
+      el.night.setAttribute('aria-hidden', 'true');
+    }
+    sleep = 0; renderSleep();
+    refillQueue();
+    updateModeBtn();
+    showNote('Архив очищен, колода снова стартовая.');
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- события ----------
+  el.yesBtn.addEventListener('click', function () { react('y'); });
+  el.noBtn.addEventListener('click', function () { react('n'); });
+  el.shiftBtn.addEventListener('click', function () { shiftClock(false); });
+  el.addBtn.addEventListener('click', addThought);
+  el.resetBtn.addEventListener('click', resetArchive);
+  el.modeBtn.addEventListener('click', toggleMode);
+  el.copyBtn.addEventListener('click', copyThought);
+  el.wakeBtn.addEventListener('click', wake);
+  el.newText.addEventListener('input', updateCount);
+  el.newText.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addThought(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT') return;   // при наборе текста горячие клавиши молчат
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); react('y'); }
+    else if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); react('n'); }
+  });
+
+  // ---------- старт ----------
+  load();
+  updateModeBtn();
+  shiftClock(true);
+  renderSleep();
+  refillQueue();
+  renderCard(takeNext());
+  updateCount();
+})();
+</script>
+</body>
+</html>
