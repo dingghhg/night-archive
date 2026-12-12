@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архив случайных мыслей в 3 ночи</title>
+<style>
+  @property --glow-h { syntax: '<number>'; inherits: true; initial-value: 215; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg-soft: #141821;
+    --card: #181c26;
+    --line: #262c3a;
+    --text: #e6dccb;
+    --muted: #8b8577;
+    --amber: #e8b56a;
+    --amber-dim: #a8803f;
+    --green: #8fbf9a;
+    --red: #c98a8a;
+    --radius: 16px;
+    --glow-h: 215;
+    transition: --glow-h 1.6s ease;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% -10%, hsla(var(--glow-h), 70%, 60%, .10), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* Шапка */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 0 22px; border-bottom: 1px solid var(--line);
+  }
+  .clock-block { display: flex; align-items: center; gap: 14px; }
+  .clock {
+    font-size: clamp(2.2rem, 8vw, 3rem); letter-spacing: .06em; color: var(--amber);
+    text-shadow: 0 0 18px rgba(232,181,106,.35); min-width: 5.2ch;
+  }
+  .clock .colon { animation: blink 1.4s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .btn-ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .85rem;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .btn-ghost.small { padding: 4px 12px; font-size: .75rem; }
+  .btn-ghost:hover, .btn-ghost:focus-visible { color: var(--amber); border-color: var(--amber-dim); outline: none; }
+  .btn-ghost:disabled { opacity: .5; cursor: default; }
+
+  .sleep { flex: 1 1 220px; max-width: 300px; }
+  .sleep-label { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
+  .bar { height: 8px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    transition: width .6s ease;
+  }
+  .sleep-state { margin-top: 6px; font-size: .78rem; color: var(--amber-dim); min-height: 1.2em; }
+
+  /* Карточка */
+  main { padding-top: 28px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
+  .banner { min-height: 1.5em; margin-bottom: 8px; text-align: center; font-size: .85rem; color: var(--muted); font-style: italic; opacity: 0; transition: opacity .4s; }
+  .banner.on { opacity: 1; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), #151922);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(24px, 6vw, 44px); min-height: 230px;
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    transition: opacity .26s ease, transform .26s ease, border-color .4s;
+  }
+  .card.system { border: 1px dashed var(--amber-dim); }
+  .card.snap { transition: none; }
+  .card.out-left  { opacity: 0; transform: translateX(-46px) rotate(-1.5deg); }
+  .card.out-right { opacity: 0; transform: translateX(46px) rotate(1.5deg); }
+  .card.out-down  { opacity: 0; transform: translateY(12px) scale(.985); }
+  .card.out-up    { opacity: 0; transform: translateY(-12px) scale(.985); }
+  .thought { font-size: clamp(1.2rem, 4.2vw, 1.65rem); line-height: 1.45; margin: 0; }
+  .card.system .thought { font-size: clamp(1.1rem, 3.8vw, 1.4rem); color: var(--amber); }
+  .card.loading .thought { color: var(--muted); font-style: italic; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card.system .card-foot, .card.loading .card-foot { display: none; }
+  .foot-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tags { display: flex; gap: 10px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .tag.own { color: var(--amber); border-color: var(--amber-dim); }
+  .sys-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sys-actions .btn { flex: 1 1 160px; padding: 14px 12px; font-size: 1rem; }
+
+  /* Кнопки */
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .btn {
+    font: inherit; font-size: 1.1rem; padding: 18px 12px; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--bg-soft); color: var(--text);
+    cursor: pointer; transition: transform .12s, border-color .2s, background .2s, opacity .2s;
+  }
+  .btn small { display: block; margin-top: 4px; font-size: .72rem; color: var(--muted); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .actions .no  { order: 1; }  /* «Бред» слева — как стрелка ←, «Жиза» справа — как → */
+  .actions .yes { order: 2; }
+  .btn.yes:hover:not(:disabled), .btn.yes:focus-visible, .btn.sys-yes:hover { border-color: var(--green); background: rgba(143,191,154,.08); outline: none; }
+  .btn.no:hover:not(:disabled), .btn.no:focus-visible, .btn.sys-no:hover { border-color: var(--red); background: rgba(201,138,138,.08); outline: none; }
+  .reply { min-height: 1.6em; margin: 14px 2px 0; text-align: center; color: var(--amber); font-style: italic; transition: opacity .3s; }
+
+  /* Форма */
+  section.add { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+  h2 { font-size: 1rem; font-weight: normal; color: var(--muted); margin: 0 0 10px; letter-spacing: .04em; }
+  textarea {
+    width: 100%; min-height: 84px; resize: vertical; padding: 12px 14px;
+    background: var(--bg-soft); color: var(--text); border: 1px solid var(--line);
+    border-radius: 12px; font: inherit; font-size: 1rem;
+  }
+  textarea:focus { outline: none; border-color: var(--amber-dim); }
+  textarea.shake { animation: shake .4s; border-color: var(--red); }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+  }
+  .add-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .count { font-size: .78rem; color: var(--muted); }
+  .count.warn { color: var(--amber); }
+  .btn-add {
+    background: var(--amber); color: #1a1408; border: none; padding: 10px 20px;
+    border-radius: 999px; font: inherit; font-weight: bold; cursor: pointer; transition: filter .2s, transform .12s, opacity .2s;
+  }
+  .btn-add:hover, .btn-add:focus-visible { filter: brightness(1.1); outline: none; }
+  .btn-add:active { transform: scale(.97); }
+  .btn-add:disabled { opacity: .5; cursor: default; }
+  .note { min-height: 1.3em; margin-top: 8px; font-size: .85rem; color: var(--muted); }
+
+  /* Топ ночи */
+  .top { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .top-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .top-item {
+    display: grid; grid-template-columns: 3ch 1fr auto; gap: 12px; align-items: baseline;
+    padding: 10px 14px; background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 12px; font-size: .95rem;
+  }
+  .top-item:first-child { border-color: var(--amber-dim); }
+  .top-rank { color: var(--amber-dim); font-size: .8rem; }
+  .top-score { color: var(--green); font-size: .78rem; white-space: nowrap; }
+
+  footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+  .foot-left { display: grid; gap: 4px; }
+  .foot-right { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .net.on { color: var(--green); }
+  .btn-reset { font-size: .78rem; padding: 6px 12px; }
+  .btn-reset.armed { color: var(--red); border-color: var(--red); }
+  .hint { margin-top: 18px; text-align: center; font-size: .75rem; color: #5e5a50; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: .72rem; color: var(--muted); }
+
+  /* Режим «Спокойной ночи» */
+  .night {
+    position: fixed; inset: 0; z-index: 10; background: #05060a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    text-align: center; padding: 24px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  }
+  .night.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 1.2s ease; }
+  .night h3 { margin: 0; font-weight: normal; font-size: clamp(1.6rem, 6vw, 2.4rem); color: var(--amber-dim); }
+  .night p { margin: 0 0 14px; color: #5e5a50; }
+
+  @media (max-width: 480px) {
+    .actions { grid-template-columns: 1fr; }
+    .actions .yes { order: 1; }
+    .actions .no  { order: 2; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="clock-block">
+      <div class="clock mono" id="clock" aria-label="Время"><span id="hh">03</span><span class="colon">:</span><span id="mm">00</span></div>
+      <button class="btn-ghost" id="shiftBtn" type="button">Сдвинуть ночь</button>
+    </div>
+    <div class="sleep">
+      <div class="sleep-label"><span>Уровень «пора спать»</span><span class="mono" id="sleepPct">0%</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sleepBar"><i id="sleepFill"></i></div>
+      <div class="sleep-state" id="sleepState"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="meta mono">
+      <span id="cycleInfo">круг: 0/0</span>
+      <button class="btn-ghost small" id="modeBtn" type="button" hidden></button>
+      <span id="seenInfo">просмотрено за сессию: 0</span>
+    </div>
+    <div class="banner" id="banner" aria-live="polite"></div>
+
+    <article class="card" id="card" aria-live="polite">
+      <p class="thought" id="thought"></p>
+      <div class="card-foot">
+        <div class="tags" id="tags"></div>
+        <div class="foot-actions">
+          <button class="btn-ghost small" id="copyBtn" type="button">Скопировать мысль</button>
+          <button class="btn-ghost small" id="reportBtn" type="button" hidden>Пожаловаться</button>
+        </div>
+      </div>
+    </article>
+
+    <div class="actions">
+      <button class="btn yes" id="yesBtn" type="button">Жиза (+1)<small>клавиша 1 или →</small></button>
+      <button class="btn no" id="noBtn" type="button">Бред, спать<small>клавиша 2 или ←</small></button>
+    </div>
+    <div class="reply" id="reply"></div>
+
+    <section class="add">
+      <h2>Вкинуть свою мысль</h2>
+      <textarea id="newText" maxlength="220" placeholder="Что тебе не даёт уснуть прямо сейчас?"></textarea>
+      <div class="add-row">
+        <span class="count mono" id="charCount">0 / 220</span>
+        <button class="btn-add" id="addBtn" type="button">Добавить в колоду</button>
+      </div>
+      <div class="note" id="addNote"></div>
+    </section>
+
+    <section class="top" id="topSection" hidden>
+      <h2>Топ ночи — самые жизненные мысли</h2>
+      <ol class="top-list" id="topList"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-left">
+      <span class="mono net" id="net"></span>
+      <span class="mono" id="totals"></span>
+    </div>
+    <div class="foot-right">
+      <button class="btn-ghost btn-reset" id="publishBtn" type="button" hidden></button>
+      <button class="btn-ghost btn-reset" id="resetBtn" type="button">Сбросить локальный архив</button>
+    </div>
+  </footer>
+  <div class="hint"><kbd>1</kbd> / <kbd>→</kbd> жиза · <kbd>2</kbd> / <kbd>←</kbd> бред · <kbd>Enter</kbd> в поле — добавить мысль (<kbd>Shift</kbd>+<kbd>Enter</kbd> — новая строка)</div>
+</div>
+
+<div class="night" id="night" aria-hidden="true">
+  <h3>Спокойной ночи</h3>
+  <p>Мысли подождут до утра.</p>
+  <button class="btn-ghost" id="wakeBtn" type="button">Не спится</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== Общий архив (Supabase). Публичный ключ можно держать в коде страницы. ===== */
+  var SUPABASE_URL = 'https://jdwbnzkpohihawvxcxit.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_FgZMZ8I9TL17T_No08b0RQ_oZF4khNT';
+
+  var STORAGE_KEY = 'nightArchive.v2';
+  var LEGACY_KEY = 'nightArchive.v1';
+  var MAX_LEN = 220;
+  var MIN_FOR_MODE = 3;
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Запасная колода: показывается, если общий архив недоступен.
+  var BASE = [
+    { id: 'b1',  text: 'Если я забуду, что хотел погуглить, оно ведь само вернётся ровно в момент, когда телефон будет в другой комнате?' },
+    { id: 'b2',  text: 'Почему в голове сами всплывают неловкие моменты десятилетней давности, а пароль от почты — нет?' },
+    { id: 'b3',  text: 'Холодильник гудит уже минут двадцать. Он что-то мне хочет сказать или просто делится переживаниями?' },
+    { id: 'b4',  text: 'Если рыба всю жизнь в воде, она вообще знает, что такое «мокрое»?' },
+    { id: 'b5',  text: 'Какой по счёту раз я перевернул подушку «прохладной стороной»? И сколько у неё вообще сторон?' },
+    { id: 'b6',  text: 'А вдруг тот странный звук на кухне — это просто дом тоже не может уснуть?' },
+    { id: 'b7',  text: 'Если встану прямо сейчас, то высплюсь на 4 часа 12 минут. А если засну через минуту — на 4 часа 11. Математика не врёт.' },
+    { id: 'b8',  text: 'Почему носки всегда теряются парами, но остаётся всё равно один?' },
+    { id: 'b9',  text: 'Кто-то же первым попробовал варёное яйцо и подумал: «Ну, наверное, нормально». Какой был план?' },
+    { id: 'b10', text: 'Будильник через три часа — это уже «утро» или ещё «поздний вечер с повышенной сложностью»?' },
+    { id: 'b11', text: 'Если съесть бутерброд в темноте на кухне, калории считаются? Или ночь их не видит?' },
+    { id: 'b12', text: 'А мои мысли в 3 ночи — это я настоящий, а днём я просто хорошо играю роль взрослого?' },
+    { id: 'b13', text: 'Чому о третій ночі пральна машина здається найкращим слухачем у всьому домі?' },
+    { id: 'b14', text: 'Чому я точно пам’ятаю текст пісні з дитинства, але не пам’ятаю, навіщо зайшов у кімнату?' },
+    { id: 'b15', text: 'А у рыб есть любимое место в аквариуме? И знают ли они, что мы за них переживаем в 3 ночи?' }
+  ];
+
+  var YES_REPLIES = [
+    '+1 к коллективному безумию',
+    'Записано в протокол бессонницы.',
+    'Жиза зафиксирована. Ты не один в этой ночи.',
+    'Коллективный разум 3 ночи одобряет.',
+    'Ещё один голос за. Потолок кивнул.',
+    'Согласен. Это даже не обсуждается.',
+    'Жиза столь жизненна, что аж страшно.'
+  ];
+  var NO_REPLIES = [
+    'Бред отклонён. Подушка ждёт.',
+    'Мудрое решение. Утро тебя благодарит заранее.',
+    'Отказ принят. Закрываем вкладку мозга.',
+    'Ладно, на сегодня достаточно философии.',
+    'Мысль ушла в архив «Утром не вспомню».',
+    'Зафиксировано: разум пытался, организм возразил.'
+  ];
+  var ALREADY_REPLIES = [
+    'Ты уже голосовал за эту мысль — второй раз не считается, но чувства засчитаны.',
+    'Этот голос уже в архиве. Повторять необязательно, но мы тебя поняли.'
+  ];
+  var SLEEP_STATES = [
+    [0,  'Ты бодр и опасно любопытен'],
+    [20, 'Глаза ещё держатся'],
+    [40, 'Мысли начинают плыть'],
+    [60, 'Подушка зовёт всё громче'],
+    [80, 'Ещё одна мысль — и всё'],
+    [100,'Ты уже должен спать. Серьёзно.']
+  ];
+
+  // ---------- состояние ----------
+  var state = {
+    clientId: '',
+    myVotes: Object.create(null),    // id -> 'y' | 'n' (за что я уже голосовал в общем архиве)
+    mine: Object.create(null),       // id -> true (мои опубликованные мысли)
+    reported: Object.create(null),   // id -> true (на что я пожаловался)
+    local: [],                       // [{id, text}] мысли, которые есть только у меня
+    localVotes: Object.create(null)  // id -> {y, n} для локальных мыслей
+  };
+  var thoughts = [];       // [{id, text, y, n, local, base, pending}]
+  var remoteOk = false;
+  var remoteTotal = 0;
+  var queue = [];
+  var cycleTotal = 0;
+  var currentId = null;
+  var lastId = null;
+  var seen = 0;
+  var sleep = 0;
+  var busy = false;
+  var sysMode = false;
+  var asleep = false;
+  var adding = false, publishing = false, refreshing = false;
+  var mode = 'all';
+  var clockMinutes = 180;
+  var replyTimer, resetTimer, noteTimer, clockTimer, bannerTimer, copyTimer;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    hh: $('hh'), mm: $('mm'), shiftBtn: $('shiftBtn'),
+    sleepPct: $('sleepPct'), sleepBar: $('sleepBar'), sleepFill: $('sleepFill'), sleepState: $('sleepState'),
+    cycleInfo: $('cycleInfo'), seenInfo: $('seenInfo'), modeBtn: $('modeBtn'), banner: $('banner'),
+    card: $('card'), thought: $('thought'), tags: $('tags'), copyBtn: $('copyBtn'), reportBtn: $('reportBtn'),
+    yesBtn: $('yesBtn'), noBtn: $('noBtn'), reply: $('reply'),
+    newText: $('newText'), charCount: $('charCount'), addBtn: $('addBtn'), addNote: $('addNote'),
+    topSection: $('topSection'), topList: $('topList'),
+    net: $('net'), totals: $('totals'), publishBtn: $('publishBtn'), resetBtn: $('resetBtn'),
+    night: $('night'), wakeBtn: $('wakeBtn')
+  };
+
+  // ---------- утилиты ----------
+  function normalize(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtClock(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function nn(v) { return Math.max(0, parseInt(v, 10) || 0); }
+  function uuid4() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+  function copyMap(src, dst, fn) {
+    if (!src || typeof src !== 'object') return;
+    Object.keys(src).forEach(function (k) {
+      var v = fn(src[k]);
+      if (v !== null) dst[k] = v;
+    });
+  }
+
+  // ---------- локальное хранилище (с защитой от битого JSON) ----------
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        var d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          if (typeof d.clientId === 'string' && UUID_RE.test(d.clientId)) state.clientId = d.clientId;
+          copyMap(d.myVotes, state.myVotes, function (v) { return v === 'y' || v === 'n' ? v : null; });
+          copyMap(d.mine, state.mine, function (v) { return v === true ? true : null; });
+          copyMap(d.reported, state.reported, function (v) { return v === true ? true : null; });
+          copyMap(d.localVotes, state.localVotes, function (v) {
+            return v && typeof v === 'object' ? { y: nn(v.y), n: nn(v.n) } : null;
+          });
+          if (Array.isArray(d.local)) {
+            d.local.forEach(function (c) {
+              if (!c || typeof c.id !== 'string' || typeof c.text !== 'string' || c.id.length > 40) return;
+              var tx = normalize(c.text).slice(0, MAX_LEN);
+              if (tx && !state.local.some(function (x) { return x.id === c.id; })) state.local.push({ id: c.id, text: tx });
+            });
+          }
+        }
+      } catch (e) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      }
+    } else {
+      migrateLegacy();
+    }
+    if (!state.clientId) state.clientId = uuid4();
+    saveState();
+  }
+  // Переносим архив из прежней версии: старые мысли остаются только у пользователя.
+  function migrateLegacy() {
+    try {
+      var raw = localStorage.getItem(LEGACY_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.custom)) {
+        d.custom.forEach(function (c) {
+          if (!c || typeof c.id !== 'string' || typeof c.text !== 'string' || c.id.length > 40 || /^b\d+$/.test(c.id)) return;
+          var tx = normalize(c.text).slice(0, MAX_LEN);
+          if (!tx) return;
+          var v = d.votes && d.votes[c.id];
+          state.local.push({ id: c.id, text: tx });
+          state.localVotes[c.id] = v ? { y: nn(v.y), n: nn(v.n) } : { y: 1, n: 0 };
+        });
+      }
+      if (d && d.votes && typeof d.votes === 'object') {
+        BASE.forEach(function (b) {
+          var v = d.votes[b.id];
+          if (v) state.localVotes[b.id] = { y: nn(v.y), n: nn(v.n) };
+        });
+      }
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (e) {
+      try { localStorage.removeItem(LEGACY_KEY); } catch (_) {}
+    }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        clientId: state.clientId,
+        myVotes: state.myVotes,
+        mine: state.mine,
+        reported: state.reported,
+        local: state.local,
+        localVotes: state.localVotes
+      }));
+    } catch (e) { /* хранилище недоступно — работаем в памяти */ }
+  }
+
+  // ---------- связь с общим архивом ----------
+  function api(path, options) {
+    options = options || {};
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+    var headers = { 'apikey': SUPABASE_KEY };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (options.prefer) headers['Prefer'] = options.prefer;
+    return fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var range = res.headers && res.headers.get ? res.headers.get('Content-Range') : null;
+      return res.json().then(function (data) { return { data: data, range: range }; });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function fetchRemote() {
+    return api('thoughts?select=id,text,yes_count,no_count&order=created_at.desc&limit=500', { prefer: 'count=exact' })
+      .then(function (r) {
+        var total = null;
+        var m = r.range ? /\/(\d+)$/.exec(r.range) : null;
+        if (m) total = parseInt(m[1], 10);
+        return { rows: Array.isArray(r.data) ? r.data : [], total: total };
+      });
+  }
+  function rpcAddThought(text) {
+    return api('rpc/add_thought', { method: 'POST', body: { p_text: text, p_client: state.clientId } })
+      .then(function (r) { return r.data && typeof r.data === 'object' ? r.data : { status: 'error' }; });
+  }
+  // Сливаем ответ сервера с тем, что уже есть. Возвращает id новых мыслей.
+  function mergeRemote(rows) {
+    var byId = Object.create(null);
+    thoughts.forEach(function (t) { byId[t.id] = t; });
+    var fresh = [];
+    rows.forEach(function (r) {
+      if (!r || typeof r.id !== 'string' || typeof r.text !== 'string') return;
+      if (state.reported[r.id]) return;
+      var t = byId[r.id];
+      if (t) {
+        if (!t.pending) { t.y = nn(r.yes_count); t.n = nn(r.no_count); }
+      } else {
+        t = { id: r.id, text: r.text, y: nn(r.yes_count), n: nn(r.no_count), local: false };
+        thoughts.push(t);
+        byId[r.id] = t;
+        fresh.push(r.id);
+      }
+    });
+    return fresh;
+  }
+  function useOfflineDeck() {
+    remoteOk = false;
+    BASE.forEach(function (b) {
+      var v = state.localVotes[b.id] || { y: 0, n: 0 };
+      thoughts.push({ id: b.id, text: b.text, y: v.y, n: v.n, local: true, base: true });
+    });
+  }
+  function refreshRemote() {
+    if (!remoteOk || refreshing || document.hidden) return;
+    refreshing = true;
+    fetchRemote().then(function (r) {
+      var fresh = mergeRemote(r.rows);
+      if (r.total) remoteTotal = r.total;
+      if (mode === 'all') {
+        fresh.forEach(function (id) {
+          queue.splice(randInt(0, queue.length), 0, id);
+          cycleTotal++;
+        });
+      }
+      if (currentId && !sysMode) renderTags(currentId);
+      updateAll();
+    }).catch(function () { /* тихо: попробуем в следующий раз */ })
+      .then(function () { refreshing = false; });
+  }
+
+  // ---------- колода ----------
+  function isMine(t) { return !!state.mine[t.id] || (!!t.local && !t.base); }
+  function findThought(id) {
+    for (var i = 0; i < thoughts.length; i++) if (thoughts[i].id === id) return thoughts[i];
+    return null;
+  }
+  function isDuplicate(text) {
+    var low = text.toLowerCase();
+    return thoughts.some(function (t) { return normalize(t.text).toLowerCase() === low; });
+  }
+  function pool() { return mode === 'mine' ? thoughts.filter(isMine) : thoughts.slice(); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function refillQueue() {
+    var p = pool();
+    if (!p.length && mode === 'mine') { mode = 'all'; p = pool(); }
+    var ids = shuffle(p.map(function (t) { return t.id; }));
+    // последняя карточка прошлого круга не должна открыть новый
+    if (ids.length > 1 && ids[0] === lastId) {
+      var k = 1 + Math.floor(Math.random() * (ids.length - 1));
+      var tmp = ids[0]; ids[0] = ids[k]; ids[k] = tmp;
+    }
+    queue = ids;
+    cycleTotal = ids.length;
+  }
+  function takeNext() {
+    if (!queue.length) {
+      refillQueue();
+      showBanner('Круг замкнулся. Перемешиваем мысли заново…');
+      refreshRemote();   // подтянуть свежие мысли других людей
+    }
+    return queue.shift();
+  }
+
+  // ---------- отрисовка ----------
+  function addTag(text, own) {
+    var s = document.createElement('span');
+    s.className = 'tag mono' + (own ? ' own' : '');
+    s.textContent = text;
+    el.tags.appendChild(s);
+  }
+  function renderTags(id) {
+    var t = findThought(id);
+    el.tags.innerHTML = '';
+    addTag('Жиза: ' + (t ? t.y : 0));
+    addTag('Бред: ' + (t ? t.n : 0));
+    if (t && t.local && !t.base) addTag('только у тебя', true);
+    else if (t && isMine(t)) addTag('твоя мысль', true);
+  }
+  function clearSystemCard() {
+    var old = el.card.querySelector('.sys-actions');
+    if (old) old.remove();
+    el.card.classList.remove('system');
+    sysMode = false;
+  }
+  function renderCard(id) {
+    var t = findThought(id);
+    if (!t) return;
+    clearSystemCard();
+    el.card.classList.remove('loading');
+    currentId = id;
+    lastId = id;
+    el.thought.textContent = t.text;
+    renderTags(id);
+    el.reportBtn.hidden = !!t.local || isMine(t);
+    seen++;
+    updateMeta();
+  }
+  function updateMeta() {
+    var done = Math.max(0, cycleTotal - queue.length);
+    el.cycleInfo.textContent = 'круг: ' + done + '/' + cycleTotal;
+    el.seenInfo.textContent = 'просмотрено за сессию: ' + seen;
+    var y = 0, n = 0;
+    thoughts.forEach(function (t) { y += t.y; n += t.n; });
+    var total = Math.max(thoughts.length, remoteOk ? remoteTotal : 0);
+    el.net.textContent = remoteOk ? '● общий архив' : '○ офлайн: архив только у тебя';
+    el.net.className = 'mono net' + (remoteOk ? ' on' : '');
+    el.totals.textContent = 'мыслей: ' + total + ' · жиз: ' + y + ' · бреда: ' + n;
+  }
+  function updateModeBtn() {
+    if (thoughts.filter(isMine).length < MIN_FOR_MODE) {
+      mode = 'all';
+      el.modeBtn.hidden = true;
+      return;
+    }
+    el.modeBtn.hidden = false;
+    el.modeBtn.textContent = mode === 'mine' ? 'Крутим: только мои' : 'Крутим: все мысли';
+  }
+  function renderTop() {
+    var list = remoteOk ? thoughts.filter(function (t) { return !t.local && t.y > 0; }) : [];
+    list.sort(function (a, b) { return (b.y - a.y) || (a.n - b.n) || (a.text < b.text ? -1 : 1); });
+    list = list.slice(0, 10);
+    el.topSection.hidden = list.length === 0;
+    el.topList.innerHTML = '';
+    list.forEach(function (t, i) {
+      var li = document.createElement('li');
+      li.className = 'top-item';
+      var rank = document.createElement('span');
+      rank.className = 'top-rank mono';
+      rank.textContent = String(i + 1);
+      var text = document.createElement('span');
+      text.textContent = t.text;
+      var score = document.createElement('span');
+      score.className = 'top-score mono';
+      score.textContent = 'жиза ' + t.y;
+      li.appendChild(rank); li.appendChild(text); li.appendChild(score);
+      el.topList.appendChild(li);
+    });
+  }
+  function updatePublishBtn() {
+    var n = thoughts.filter(function (t) { return t.local && !t.base; }).length;
+    el.publishBtn.hidden = !(remoteOk && n > 0);
+    el.publishBtn.textContent = 'Опубликовать мои локальные мысли (' + n + ')';
+  }
+  function updateAll() {
+    updateModeBtn();
+    updateMeta();
+    renderTop();
+    updatePublishBtn();
+  }
+
+  // смена карточки с анимацией; dir — куда «уезжает» старая: left | right | down | up
+  var OPPOSITE = { left: 'right', right: 'left', down: 'up', up: 'down' };
+  function setButtons(on) { el.yesBtn.disabled = !on; el.noBtn.disabled = !on; }
+  function swapCard(renderFn, delay, dir) {
+    dir = dir || 'down';
+    busy = true;
+    setButtons(false);
+    setTimeout(function () {
+      el.card.classList.add('out-' + dir);
+      setTimeout(function () {
+        renderFn();
+        // новая карточка въезжает с противоположной стороны
+        el.card.classList.add('snap');
+        el.card.classList.remove('out-' + dir);
+        el.card.classList.add('out-' + OPPOSITE[dir]);
+        void el.card.offsetWidth;
+        el.card.classList.remove('snap');
+        el.card.classList.remove('out-' + OPPOSITE[dir]);
+        busy = false;
+        setButtons(!sysMode && !asleep);
+      }, 270);
+    }, delay || 0);
+  }
+  function showNextCard() { renderCard(takeNext()); }
+
+  // ---------- сообщения ----------
+  function showReply(text) {
+    el.reply.textContent = text;
+    el.reply.style.opacity = 1;
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(function () { el.reply.style.opacity = 0; }, 2600);
+  }
+  function showBanner(text) {
+    el.banner.textContent = text;
+    el.banner.classList.add('on');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { el.banner.classList.remove('on'); }, 2800);
+  }
+  function showNote(text, bad) {
+    el.addNote.textContent = text;
+    el.addNote.style.color = bad ? 'var(--red)' : 'var(--green)';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { el.addNote.textContent = ''; }, 4500);
+  }
+
+  // ---------- голосование ----------
+  // Возвращает true, если за эту мысль уже голосовали (повторный голос не засчитывается).
+  function castVote(t, kind) {
+    if (t.local) {
+      var lv = state.localVotes[t.id] || (state.localVotes[t.id] = { y: 0, n: 0 });
+      if (kind === 'y') { lv.y++; t.y++; } else { lv.n++; t.n++; }
+      return false;
+    }
+    if (state.myVotes[t.id]) return true;
+    state.myVotes[t.id] = kind;
+    if (kind === 'y') t.y++; else t.n++;   // сразу показываем, не дожидаясь сервера
+    sendVote(t, kind);
+    return false;
+  }
+  function revertVote(t, kind) {
+    delete state.myVotes[t.id];
+    if (kind === 'y') t.y = Math.max(0, t.y - 1); else t.n = Math.max(0, t.n - 1);
+  }
+  function sendVote(t, kind) {
+    t.pending = true;
+    api('rpc/vote_thought', { method: 'POST', body: { p_id: t.id, p_client: state.clientId, p_kind: kind } })
+      .then(function (r) {
+        var d = r.data || {};
+        if (d.status === 'ok') { t.y = nn(d.yes); t.n = nn(d.no); }
+        else revertVote(t, kind);
+      })
+      .catch(function () { revertVote(t, kind); })
+      .then(function () {
+        t.pending = false;
+        saveState();
+        if (currentId === t.id && !sysMode) renderTags(t.id);
+        updateMeta();
+        renderTop();
+      });
+  }
+  function react(kind) {
+    if (busy || sysMode || asleep || !currentId) return;
+    var t = findThought(currentId);
+    var already = t ? castVote(t, kind) : false;
+    if (kind === 'y') {
+      bumpSleep(randInt(3, 6));
+      showReply(already ? pick(ALREADY_REPLIES) : pick(YES_REPLIES));
+    } else {
+      bumpSleep(randInt(5, 10));
+      showReply(already ? pick(ALREADY_REPLIES) : pick(NO_REPLIES));
+    }
+    saveState();
+    renderTags(currentId);
+    updateMeta();
+    renderTop();
+    swapCard(sleep >= 100 ? showSystemCard : showNextCard, 900, kind === 'y' ? 'down' : 'left');
+  }
+
+  // ---------- уровень «пора спать» ----------
+  function bumpSleep(n) { sleep = Math.min(100, sleep + n); renderSleep(); }
+  function renderSleep() {
+    el.sleepFill.style.width = sleep + '%';
+    el.sleepPct.textContent = sleep + '%';
+    el.sleepBar.setAttribute('aria-valuenow', sleep);
+    var label = SLEEP_STATES[0][1];
+    SLEEP_STATES.forEach(function (s) { if (sleep >= s[0]) label = s[1]; });
+    el.sleepState.textContent = label;
+  }
+
+  // ---------- финал на 100% ----------
+  function showSystemCard() {
+    sysMode = true;
+    currentId = null;
+    el.card.classList.add('system');
+    el.thought.textContent = 'Критическая масса бреда достигнута (' + fmtClock(clockMinutes) + '). Закрывай вкладку и иди спать.';
+    el.tags.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'sys-actions';
+    var leave = document.createElement('button');
+    leave.type = 'button'; leave.className = 'btn sys-yes'; leave.textContent = 'Ладно, ухожу';
+    leave.addEventListener('click', goodnight);
+    var stay = document.createElement('button');
+    stay.type = 'button'; stay.className = 'btn sys-no'; stay.textContent = 'Я ещё держусь';
+    stay.addEventListener('click', holdOn);
+    box.appendChild(leave); box.appendChild(stay);
+    el.card.appendChild(box);
+    leave.focus({ preventScroll: true });
+  }
+  function holdOn() {
+    if (busy || !sysMode) return;
+    sleep = 0;
+    renderSleep();
+    showReply('Стойкость засчитана. Продолжаем.');
+    swapCard(showNextCard, 0, 'down');
+  }
+  function goodnight() {
+    if (!sysMode) return;
+    asleep = true;
+    el.night.classList.add('on');
+    el.night.setAttribute('aria-hidden', 'false');
+    el.wakeBtn.focus({ preventScroll: true });
+  }
+  function wake() {
+    if (!asleep) return;
+    asleep = false;
+    el.night.classList.remove('on');
+    el.night.setAttribute('aria-hidden', 'true');
+    sleep = 0;
+    renderSleep();
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- часы и свечение ----------
+  function setGlow(minutes) {
+    // 02:30 — холодный синий (215°), 04:15 — тёплый рассвет (30°)
+    var p = (minutes - 150) / 105;
+    document.documentElement.style.setProperty('--glow-h', Math.round(215 - p * 185));
+  }
+  function shiftClock(initial) {
+    clockMinutes = randInt(150, 255); // 02:30 … 04:15
+    var h = Math.floor(clockMinutes / 60), m = clockMinutes % 60;
+    setGlow(clockMinutes);
+    clearInterval(clockTimer);
+    var ticks = 0;
+    clockTimer = setInterval(function () {
+      ticks++;
+      if (ticks > 6) {
+        clearInterval(clockTimer);
+        el.hh.textContent = pad(h);
+        el.mm.textContent = pad(m);
+        return;
+      }
+      el.hh.textContent = pad(randInt(2, 4));
+      el.mm.textContent = pad(randInt(0, 59));
+    }, 50);
+    if (!initial) {
+      bumpSleep(5);
+      if (sleep >= 100 && !sysMode && !busy && !asleep) swapCard(showSystemCard, 0, 'down');
+    }
+  }
+
+  // ---------- добавление мысли ----------
+  function shake() {
+    el.newText.classList.remove('shake');
+    void el.newText.offsetWidth;
+    el.newText.classList.add('shake');
+  }
+  function updateCount() {
+    var n = el.newText.value.length;
+    el.charCount.textContent = n + ' / ' + MAX_LEN;
+    el.charCount.classList.toggle('warn', n >= MAX_LEN - 20);
+  }
+  function addLocalThought(text, message) {
+    var id = 'l' + Date.now().toString(36) + randInt(0, 1295).toString(36);
+    state.local.push({ id: id, text: text });
+    state.localVotes[id] = { y: 1, n: 0 };
+    thoughts.push({ id: id, text: text, y: 1, n: 0, local: true });
+    queue.unshift(id);
+    cycleTotal++;
+    el.newText.value = '';
+    updateCount();
+    saveState();
+    updateAll();
+    showNote(message, false);
+  }
+  function addThought() {
+    if (adding) return;
+    var text = normalize(el.newText.value).slice(0, MAX_LEN);
+    if (!text) { shake(); return; }
+    if (isDuplicate(text)) { showNote('Такая мысль уже гуляет в архиве.', true); return; }
+    if (!remoteOk) {
+      addLocalThought(text, 'Общий архив недоступен: мысль сохранена только у тебя и выйдет следующей.');
+      return;
+    }
+    adding = true;
+    el.addBtn.disabled = true;
+    rpcAddThought(text).then(function (res) {
+      if (res.status === 'ok' && typeof res.id === 'string') {
+        var t = { id: res.id, text: text, y: 1, n: 0, local: false };
+        thoughts.push(t);
+        state.mine[t.id] = true;
+        state.myVotes[t.id] = 'y';
+        queue.unshift(t.id);
+        cycleTotal++;
+        el.newText.value = '';
+        updateCount();
+        saveState();
+        updateAll();
+        showNote('Мысль улетела в общий архив — выйдет следующей.', false);
+      } else if (res.status === 'duplicate') {
+        showNote('Такая мысль уже гуляет в архиве.', true);
+      } else if (res.status === 'rate_limited') {
+        showNote('Слишком часто. Подожди минуту и вкидывай дальше.', true);
+      } else if (res.status === 'rejected') {
+        showNote('Мысль не прошла проверку: ссылки, реклама и запрещённые слова не принимаются.', true);
+      } else {
+        showNote('Что-то пошло не так. Попробуй ещё раз.', true);
+      }
+    }).catch(function () {
+      addLocalThought(text, 'Нет связи: мысль сохранена только у тебя. Опубликовать можно позже кнопкой внизу.');
+    }).then(function () {
+      adding = false;
+      el.addBtn.disabled = false;
+    });
+  }
+
+  // ---------- публикация локальных мыслей ----------
+  function removeThoughtEverywhere(t) {
+    thoughts = thoughts.filter(function (x) { return x !== t; });
+    queue = queue.filter(function (id) { return id !== t.id; });
+    state.local = state.local.filter(function (l) { return l.id !== t.id; });
+    delete state.localVotes[t.id];
+  }
+  function convertToRemote(t, newId) {
+    var old = t.id;
+    state.local = state.local.filter(function (l) { return l.id !== old; });
+    delete state.localVotes[old];
+    var qi = queue.indexOf(old);
+    if (qi >= 0) queue[qi] = newId;
+    if (currentId === old) currentId = newId;
+    if (lastId === old) lastId = newId;
+    t.id = newId; t.local = false; t.y = 1; t.n = 0;
+    state.mine[newId] = true;
+    state.myVotes[newId] = 'y';
+  }
+  function publishLocal() {
+    if (publishing || !remoteOk) return;
+    var items = thoughts.filter(function (t) { return t.local && !t.base; });
+    if (!items.length) return;
+    publishing = true;
+    el.publishBtn.disabled = true;
+    var done = 0, dup = 0, bad = 0, stopped = false;
+    items.reduce(function (chain, t) {
+      return chain.then(function () {
+        if (stopped) return null;
+        return rpcAddThought(t.text).then(function (res) {
+          if (res.status === 'ok' && typeof res.id === 'string') { convertToRemote(t, res.id); done++; }
+          else if (res.status === 'duplicate') { removeThoughtEverywhere(t); dup++; }
+          else if (res.status === 'rate_limited') { stopped = true; }
+          else { bad++; }
+        });
+      });
+    }, Promise.resolve()).catch(function () { stopped = true; }).then(function () {
+      publishing = false;
+      el.publishBtn.disabled = false;
+      saveState();
+      updateAll();
+      var msg = 'Опубликовано: ' + done + '.';
+      if (dup) msg += ' Уже были в архиве: ' + dup + '.';
+      if (bad) msg += ' Не прошли проверку: ' + bad + '.';
+      if (stopped) msg += ' Остальные — позже (лимит или нет связи).';
+      showNote(msg, stopped || bad > 0);
+    });
+  }
+
+  // ---------- жалоба ----------
+  function reportThought() {
+    if (busy || sysMode || asleep || !currentId) return;
+    var t = findThought(currentId);
+    if (!t || t.local || isMine(t)) return;
+    state.reported[t.id] = true;
+    saveState();
+    api('rpc/report_thought', { method: 'POST', body: { p_id: t.id, p_client: state.clientId } })
+      .catch(function () { /* жалоба не дошла — для тебя мысль всё равно скрыта */ });
+    thoughts = thoughts.filter(function (x) { return x !== t; });
+    queue = queue.filter(function (id) { return id !== t.id; });
+    cycleTotal = Math.max(0, cycleTotal - 1);
+    showReply('Жалоба отправлена. Эту мысль ты больше не увидишь.');
+    updateAll();
+    swapCard(showNextCard, 0, 'left');
+  }
+
+  // ---------- режим «Только мои» ----------
+  function toggleMode() {
+    if (busy || sysMode || asleep) return;
+    if (thoughts.filter(isMine).length < MIN_FOR_MODE) return;
+    mode = mode === 'all' ? 'mine' : 'all';
+    refillQueue();
+    updateModeBtn();
+    showBanner(mode === 'mine' ? 'Крутим только твой ночной бред.' : 'Снова вся колода.');
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- копирование ----------
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function copyThought() {
+    var t = currentId && findThought(currentId);
+    if (!t) return;
+    copyText(t.text + ' — из Архива 3 ночи').then(function (ok) {
+      el.copyBtn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { el.copyBtn.textContent = 'Скопировать мысль'; }, 1800);
+    });
+  }
+
+  // ---------- сброс ----------
+  function disarmReset() {
+    clearTimeout(resetTimer);
+    el.resetBtn.classList.remove('armed');
+    el.resetBtn.textContent = 'Сбросить локальный архив';
+  }
+  function resetArchive() {
+    if (!el.resetBtn.classList.contains('armed')) {
+      el.resetBtn.classList.add('armed');
+      el.resetBtn.textContent = 'Точно сбросить локальные данные? (нажми ещё раз)';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    // стираем только то, что хранится у тебя; опубликованное в общем архиве остаётся
+    state.myVotes = Object.create(null);
+    state.mine = Object.create(null);
+    state.reported = Object.create(null);
+    state.local = [];
+    state.localVotes = Object.create(null);
+    mode = 'all';
+    thoughts = thoughts.filter(function (t) { return !t.local || t.base; });
+    thoughts.forEach(function (t) { if (t.local) { t.y = 0; t.n = 0; } });
+    saveState();
+    if (asleep) {
+      asleep = false;
+      el.night.classList.remove('on');
+      el.night.setAttribute('aria-hidden', 'true');
+    }
+    sleep = 0;
+    renderSleep();
+    refillQueue();
+    updateAll();
+    showNote('Локальные данные сброшены. То, что ты опубликовал в общем архиве, остаётся там.', false);
+    swapCard(showNextCard, 0, 'down');
+  }
+
+  // ---------- события ----------
+  el.yesBtn.addEventListener('click', function () { react('y'); });
+  el.noBtn.addEventListener('click', function () { react('n'); });
+  el.shiftBtn.addEventListener('click', function () { shiftClock(false); });
+  el.addBtn.addEventListener('click', addThought);
+  el.resetBtn.addEventListener('click', resetArchive);
+  el.publishBtn.addEventListener('click', publishLocal);
+  el.modeBtn.addEventListener('click', toggleMode);
+  el.copyBtn.addEventListener('click', copyThought);
+  el.reportBtn.addEventListener('click', reportThought);
+  el.wakeBtn.addEventListener('click', wake);
+  el.newText.addEventListener('input', updateCount);
+  el.newText.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addThought(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT') return;   // при наборе текста горячие клавиши молчат
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '1' || e.key === 'ArrowRight') { e.preventDefault(); react('y'); }
+    else if (e.key === '2' || e.key === 'ArrowLeft') { e.preventDefault(); react('n'); }
+  });
+
+  // ---------- старт ----------
+  function finishStart() {
+    busy = false;
+    setButtons(true);
+    refillQueue();
+    renderCard(takeNext());
+    updateAll();
+  }
+
+  loadState();
+  state.local.forEach(function (l) {
+    var v = state.localVotes[l.id] || { y: 1, n: 0 };
+    thoughts.push({ id: l.id, text: l.text, y: v.y, n: v.n, local: true });
+  });
+  shiftClock(true);
+  renderSleep();
+  updateCount();
+  busy = true;
+  setButtons(false);
+  el.card.classList.add('loading');
+  el.thought.textContent = 'Ловлю мысли из общего архива…';
+  el.tags.innerHTML = '';
+
+  fetchRemote().then(function (r) {
+    if (!r.rows.length) throw new Error('empty archive');
+    remoteOk = true;
+    remoteTotal = r.total || r.rows.length;
+    mergeRemote(r.rows);
+  }).catch(function () {
+    useOfflineDeck();
+    showBanner('Нет связи с общим архивом — играем офлайн.');
+  }).then(finishStart);
+
+  setInterval(refreshRemote, 90000);
+})();
+</script>
+</body>
+</html>
